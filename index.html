@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Рыцарь — концепт персонажа</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* цвет плаща — меняется кнопками */
+    --cape-a: #d94a4a;
+    --cape-b: #b02028;
+    --cape-c: #73131b;
+
+    --bg:      #12151b;
+    --panel:   #1a1f27;
+    --line:    #2a323d;
+    --text:    #ccd4df;
+    --muted:   #94a0b0;
+    --accent:  #d9a441;
+
+    --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s6: 24px; --s8: 32px;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    padding: var(--s6) var(--s4) var(--s8);
+    background: var(--bg);
+    background-image: radial-gradient(60% 50% at 50% 22%, #1e2530 0%, transparent 70%);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap { max-width: 480px; margin: 0 auto; }
+
+  h1 {
+    font-family: Cinzel, Georgia, serif;
+    font-size: 32px;
+    line-height: 1.2;
+    letter-spacing: 0.02em;
+    margin: 0 0 var(--s2);
+    text-align: center;
+  }
+
+  .sub {
+    margin: 0 auto var(--s6);
+    max-width: 34ch;
+    text-align: center;
+    color: var(--muted);
+    font-size: 16px;
+  }
+
+  .stage {
+    background: linear-gradient(180deg, #1c222b 0%, #141920 100%);
+    border: 1px solid var(--line);
+    border-radius: var(--s4);
+    padding: var(--s4);
+    margin-bottom: var(--s6);
+  }
+
+  .knight { display: block; width: 100%; height: auto; }
+
+  /* — движение: спокойное, с плавным easing — */
+  .figure  { animation: breathe 4.5s ease-in-out infinite alternate; }
+  .cape    { transform-box: view-box; transform-origin: 200px 160px;
+             animation: sway 7s ease-in-out infinite alternate; }
+  .eyes    { animation: glow 2.6s ease-in-out infinite alternate; }
+
+  @keyframes breathe { from { transform: translateY(0); }    to { transform: translateY(-5px); } }
+  @keyframes sway    { from { transform: rotate(-1.6deg); }  to { transform: rotate(1.6deg); } }
+  @keyframes glow    { from { opacity: 0.75; }               to { opacity: 1; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .figure, .cape, .eyes { animation: none; }
+  }
+
+  .controls { text-align: center; }
+
+  .label {
+    display: block;
+    font-size: 14px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: var(--s3);
+  }
+
+  .swatches {
+    display: flex;
+    justify-content: center;
+    gap: var(--s3);
+    margin: 0;
+    padding: 0;
+  }
+
+  .swatch {
+    width: 48px; height: 48px;
+    border-radius: 50%;
+    border: 2px solid var(--line);
+    background: var(--sw);
+    cursor: pointer;
+    padding: 0;
+    transition: transform 0.2s ease, border-color 0.2s ease;
+  }
+  .swatch:hover { transform: scale(1.08); }
+  .swatch[aria-pressed="true"] { border-color: var(--accent); transform: scale(1.08); }
+  .swatch:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+  .note {
+    margin: var(--s8) auto 0;
+    max-width: 40ch;
+    text-align: center;
+    font-size: 14px;
+    color: var(--muted);
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>Рыцарь</h1>
+  <p class="sub">Тяжёлая броня, красный плащ, злой взгляд. Нарисован вектором — цвет меняется одним кликом.</p>
+
+  <div class="stage">
+    <svg class="knight" viewBox="0 0 400 520" role="img" aria-label="Рыцарь в тяжёлой броне с красным плащом">
+      <defs>
+        <linearGradient id="steel" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%"   stop-color="#aab6c4"/>
+          <stop offset="55%"  stop-color="#6e7889"/>
+          <stop offset="100%" stop-color="#454d5a"/>
+        </linearGradient>
+        <linearGradient id="steelDark" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%"   stop-color="#8b96a5"/>
+          <stop offset="60%"  stop-color="#576170"/>
+          <stop offset="100%" stop-color="#363d48"/>
+        </linearGradient>
+        <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%"   stop-color="#f2d27c"/>
+          <stop offset="55%"  stop-color="#c9973a"/>
+          <stop offset="100%" stop-color="#966920"/>
+        </linearGradient>
+        <linearGradient id="cape" x1="0.15" y1="0" x2="0.85" y2="1">
+          <stop offset="0%"   stop-color="var(--cape-a)"/>
+          <stop offset="55%"  stop-color="var(--cape-b)"/>
+          <stop offset="100%" stop-color="var(--cape-c)"/>
+        </linearGradient>
+        <filter id="eyeGlow" x="-60%" y="-60%" width="220%" height="220%">
+          <feGaussianBlur stdDeviation="3.5" result="b"/>
+          <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+      </defs>
+
+      <!-- общий контур для всех деталей -->
+      <g stroke="#171b22" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+
+        <ellipse cx="200" cy="500" rx="112" ry="15" fill="#0a0d12" opacity="0.55" stroke="none"/>
+
+        <g class="figure">
+
+          <!-- ПЛАЩ -->
+          <g class="cape">
+            <path fill="url(#cape)" d="M164,170 C128,236 104,350 84,466 Q110,486 138,470 Q166,486 200,472
+                                       Q234,486 262,470 Q290,486 316,466 C296,350 272,236 236,170 Z"/>
+            <g stroke="var(--cape-c)" stroke-width="3" fill="none" opacity="0.85">
+              <path d="M172,176 C158,272 144,372 130,462"/>
+              <path d="M200,182 C199,282 198,372 197,470"/>
+              <path d="M228,176 C242,272 256,372 270,462"/>
+            </g>
+          </g>
+
+          <!-- НОГИ -->
+          <path fill="url(#steelDark)" d="M148,318 L190,318 C192,360 190,410 188,458 L150,458 C146,410 146,360 148,318 Z"/>
+          <path fill="url(#steelDark)" d="M252,318 L210,318 C208,360 210,410 212,458 L250,458 C254,410 254,360 252,318 Z"/>
+          <path fill="url(#steel)" d="M146,380 C152,368 188,368 192,380 C194,396 190,404 168,404 C150,404 144,394 146,380 Z"/>
+          <path fill="url(#steel)" d="M254,380 C248,368 212,368 208,380 C206,396 210,404 232,404 C250,404 256,394 254,380 Z"/>
+          <path fill="url(#steel)" d="M148,452 L190,452 L192,478 C192,488 186,492 176,492 L142,492 C132,492 130,484 136,476 Z"/>
+          <path fill="url(#steel)" d="M252,452 L210,452 L208,478 C208,488 214,492 224,492 L258,492 C268,492 270,484 264,476 Z"/>
+
+          <!-- РУКИ -->
+          <path fill="url(#steelDark)" d="M120,190 C105,228 96,272 92,306 L128,316 C134,280 140,232 148,192 Z"/>
+          <path fill="url(#steelDark)" d="M280,190 C295,228 304,272 308,306 L272,316 C266,280 260,232 252,192 Z"/>
+          <path fill="url(#steel)" d="M100,244 C112,238 132,246 130,262 C128,278 108,282 100,270 Z"/>
+          <path fill="url(#steel)" d="M300,244 C288,238 268,246 270,262 C272,278 292,282 300,270 Z"/>
+          <path fill="url(#steel)" d="M88,304 C80,312 78,330 86,340 C96,350 118,348 124,336 C130,322 126,308 118,302 Z"/>
+          <path fill="url(#steel)" d="M312,304 C320,312 322,330 314,340 C304,350 282,348 276,336 C270,322 274,308 282,302 Z"/>
+
+          <!-- ШЕЯ / КОЛЬЧУГА -->
+          <path fill="#272d37" d="M174,138 L226,138 L230,178 L170,178 Z"/>
+
+          <!-- КИРАСА -->
+          <path fill="url(#steel)" d="M152,166 C142,196 140,238 146,272 C152,296 168,310 200,312
+                                      C232,310 248,296 254,272 C260,238 258,196 248,166 Z"/>
+          <path fill="none" stroke="#2c333d" stroke-width="3" d="M200,172 L200,310"/>
+          <path fill="none" stroke="#2c333d" stroke-width="3" d="M158,208 C178,222 222,222 242,208"/>
+          <path fill="none" stroke="url(#gold)" stroke-width="7" d="M157,167 C178,181 222,181 243,167"/>
+
+          <!-- ЮБКА-ФАЛД -->
+          <path fill="url(#steelDark)" d="M150,300 L250,300 L258,336 C232,350 168,350 142,336 Z"/>
+          <g fill="none" stroke="#2c333d" stroke-width="3">
+            <path d="M175,304 L172,344"/><path d="M200,306 L200,348"/><path d="M225,304 L228,344"/>
+          </g>
+
+          <!-- НАПЛЕЧНИКИ: купол + нижняя пластина-ламель -->
+          <path fill="url(#steel)" d="M112,180 C106,150 130,134 152,139 C170,143 177,159 175,180 C155,192 129,192 112,180 Z"/>
+          <path fill="url(#steel)" d="M288,180 C294,150 270,134 248,139 C230,143 223,159 225,180 C245,192 271,192 288,180 Z"/>
+          <path fill="url(#steelDark)" d="M111,184 C131,195 156,195 176,184 L179,200 C157,212 130,212 108,200 Z"/>
+          <path fill="url(#steelDark)" d="M289,184 C269,195 244,195 224,184 L221,200 C243,212 270,212 292,200 Z"/>
+          <path fill="none" stroke="#2c333d" stroke-width="3" d="M124,152 C140,145 158,148 168,160"/>
+          <path fill="none" stroke="#2c333d" stroke-width="3" d="M276,152 C260,145 242,148 232,160"/>
+
+          <!-- ПЛЮМАЖ -->
+          <path fill="url(#cape)" d="M196,64 C190,40 204,16 232,8 C224,26 220,48 212,68 Z"/>
+
+          <!-- ШЛЕМ -->
+          <path fill="url(#steel)" d="M164,76 C166,58 234,58 236,76 L240,116 C242,142 226,156 200,156
+                                      C174,156 158,142 160,116 Z"/>
+          <path fill="#12151b" stroke="#12151b" stroke-width="2"
+                d="M163,98 C180,104 220,104 237,98 L238,120 C220,126 180,126 162,120 Z"/>
+          <g class="eyes" fill="#ff6a3d" stroke="none" filter="url(#eyeGlow)">
+            <path d="M172,104 L193,114 L193,122 L172,114 Z"/>
+            <path d="M228,104 L207,114 L207,122 L228,114 Z"/>
+          </g>
+          <path fill="none" stroke="url(#gold)" stroke-width="6" d="M166,87 C186,95 214,95 234,87"/>
+          <path fill="none" stroke="url(#gold)" stroke-width="5" d="M200,100 L200,154"/>
+          <g fill="none" stroke="#12151b" stroke-width="5" stroke-linecap="round">
+            <path d="M180,131 L180,145"/><path d="M190,133 L190,147"/>
+            <path d="M210,133 L210,147"/><path d="M220,131 L220,145"/>
+          </g>
+
+        </g>
+      </g>
+    </svg>
+  </div>
+
+  <div class="controls">
+    <span class="label" id="capeLabel">Цвет плаща</span>
+    <div class="swatches" role="group" aria-labelledby="capeLabel">
+      <button class="swatch" style="--sw:#b02028" aria-label="Красный"  aria-pressed="true"
+              data-a="#d94a4a" data-b="#b02028" data-c="#73131b"></button>
+      <button class="swatch" style="--sw:#2a5bb0" aria-label="Синий"    aria-pressed="false"
+              data-a="#4a82d9" data-b="#2a5bb0" data-c="#152f6b"></button>
+      <button class="swatch" style="--sw:#1f7a55" aria-label="Зелёный"  aria-pressed="false"
+              data-a="#3fb383" data-b="#1f7a55" data-c="#0d4531"></button>
+      <button class="swatch" style="--sw:#5b3a9c" aria-label="Пурпурный" aria-pressed="false"
+              data-a="#8a63d9" data-b="#5b3a9c" data-c="#33205e"></button>
+    </div>
+  </div>
+
+  <p class="note">Один и тот же персонаж, три переменные цвета — так же можно собрать варианты брони, плюмажа и свечения глаз.</p>
+
+</div>
+
+<script>
+  const root = document.documentElement;
+  document.querySelectorAll('.swatch').forEach(btn => {
+    btn.addEventListener('click', () => {
+      root.style.setProperty('--cape-a', btn.dataset.a);
+      root.style.setProperty('--cape-b', btn.dataset.b);
+      root.style.setProperty('--cape-c', btn.dataset.c);
+      document.querySelectorAll('.swatch').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+    });
+  });
+</script>
+</body>
+</html>
