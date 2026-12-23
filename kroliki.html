@@ -44,6 +44,13 @@
   th { font-size: 14px; color: var(--muted); font-weight: 600; }
   td + td, th + th { padding-left: 12px; }
   .src a { line-height: 2; }
+  .plan { display: block; width: 100%; max-width: 400px; height: auto; margin: 0 0 24px; font-size: 14px; }
+  .plan text { fill: var(--text); }
+  .plan .t { fill: var(--muted); }
+  .plan .m { text-anchor: middle; }
+  .plan .room { fill: none; stroke: var(--muted); stroke-width: 2; }
+  .plan .cage { fill: #262f3b; stroke: var(--muted); stroke-width: 1; }
+  .plan .hl { fill: none; stroke: var(--accent); stroke-width: 4; }
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } nav a { transition: none; } }
 </style>
 </head>
@@ -184,6 +191,43 @@
     <li><b>Пол</b> из сетки с мелкой ячейкой и дощечка, чтобы лапы отдыхали.</li>
     <li><b>Воздух:</b> если в хлеву щиплет нос, кроликам уже плохо. Нужно проветривание, но без сквозняка.</li>
     <li><b>Защита</b> от крыс, кошек и собак. На окнах сетка от комаров: они переносят болезни.</li>
+  </ul>
+  <h3>Комнатка 1,5 × 2 метра</h3>
+  <p>Клетки ставим <b>буквой Г</b>: вдоль одной длинной стены и у стены с окном. Вторая длинная стена пустая, там проход.</p>
+  <svg class="plan" viewBox="0 0 326 344" role="img" aria-label="Вид сверху: две клетки 100 на 60 см вдоль левой стены, одна клетка 90 на 60 см у стены с окном, справа проход 90 см к двери">
+    <text x="16" y="16" class="t">Вид сверху</text>
+    <rect x="48" y="48" width="195" height="260" class="room"/>
+    <rect x="48" y="48" width="78" height="130" class="cage"/>
+    <rect x="48" y="178" width="78" height="130" class="cage"/>
+    <rect x="126" y="48" width="117" height="78" class="cage"/>
+    <text x="87" y="118" class="m">1</text><text x="87" y="248" class="m">2</text><text x="184" y="92" class="m">3</text>
+    <line x1="152" y1="48" x2="217" y2="48" class="hl"/><text x="184" y="38" class="m">окно</text>
+    <line x1="139" y1="308" x2="237" y2="308" class="hl"/><text x="188" y="330" class="m">дверь</text>
+    <text x="184" y="212" class="m">проход</text><text x="184" y="232" class="m">90 см</text>
+    <text x="252" y="182">2 м</text><text x="66" y="330">1,5 м</text>
+  </svg>
+  <svg class="plan" viewBox="0 0 326 280" role="img" aria-label="Вид сбоку: 30 см от пола, потом два этажа, в каждом поддон 20 см и клетка 45 см, всего 160 см">
+    <text x="16" y="16" class="t">Вид сбоку, 2 этажа</text>
+    <line x1="16" y1="252" x2="236" y2="252" class="room"/>
+    <path d="M24 252V44M124 252V44M224 252V44" class="room"/>
+    <rect x="24" y="44" width="100" height="58" class="cage"/><rect x="124" y="44" width="100" height="58" class="cage"/>
+    <rect x="24" y="129" width="100" height="58" class="cage"/><rect x="124" y="129" width="100" height="58" class="cage"/>
+    <path d="M26 108L222 122M26 193L222 207" class="hl"/>
+    <text x="74" y="78" class="m">клетка</text><text x="174" y="78" class="m">клетка</text>
+    <text x="74" y="163" class="m">клетка</text><text x="174" y="163" class="m">клетка</text>
+    <text x="236" y="78">45 см</text><text x="236" y="121">20 см</text><text x="236" y="163">45 см</text><text x="236" y="205">20 см</text><text x="236" y="238">30 см</text>
+    <text x="16" y="274">Жёлтая линия — поддон с наклоном</text>
+  </svg>
+  <table>
+    <tr><th>Этажей</th><th>Клеток</th><th>Высота</th></tr>
+    <tr><td>2</td><td>6</td><td>160 см</td></tr>
+    <tr><td>3</td><td>9</td><td>225 см, нужен потолок от 2,4 м</td></tr>
+  </table>
+  <ul>
+    <li><b>Размер клеток:</b> № 1 и 2 — 100 × 60 см, № 3 — 90 × 60 см.</li>
+    <li><b>Кого куда на двух этажах:</b> 2 самки, 1 самец и 3 клетки для молодняка, по 5–6 крольчат.</li>
+    <li><b>Дверца клетки № 1</b> должна быть с той стороны, где проход.</li>
+    <li><b>Воздух:</b> внизу двери сделай решётку, у окна поставь вентилятор, который дует наружу.</li>
   </ul>
   <h3>Место после свиньи</h3>
   <p>Сразу кроликов туда не сажай. Убери весь навоз и подстилку, вымой, обработай средством для дезинфекции, хорошо просуши и проветри. Пока свинья там, держи кроликов отдельно.</p>
