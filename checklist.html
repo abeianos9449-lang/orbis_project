@@ -1,0 +1,1358 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Orbis — путь от идеи до Steam</title>
+<meta name="description" content="Пошаговый чеклист разработки инди-игры: от хука до релиза в Steam.">
+<meta name="theme-color" content="#0e1116">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* цвет */
+  --bg: #0e1116;
+  --surface: #161b23;
+  --surface-2: #1c222c;
+  --line: #29313d;
+  --text: #e8eef5;
+  --muted: #a3b2c2;
+  --accent: #f0a04b;
+  --done: #63d178;
+  --warn: #ffb27a;
+  --warn-bg: #2a1f18;
+  --gate: #8ab4ff;
+
+  /* шкала отступов: 4 */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s6: 24px;
+  --s8: 32px;
+
+  /* шкала кегля */
+  --t-sm: 14px;
+  --t-base: 16px;
+  --t-md: 20px;
+  --t-lg: 24px;
+  --t-xl: 32px;
+
+  --r: 12px;
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Manrope", system-ui, -apple-system, sans-serif;
+  font-size: var(--t-base);
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+h1, h2, h3 {
+  font-family: "Manrope", system-ui, sans-serif;
+  line-height: 1.25;
+  margin: 0;
+}
+
+button { font: inherit; }
+
+.wrap {
+  width: 100%;
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 0 var(--s4);
+}
+
+/* ---------- шапка ---------- */
+
+.top {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: rgba(14, 17, 22, 0.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--line);
+}
+
+.top-inner { padding-top: var(--s4); padding-bottom: var(--s3); }
+
+/* при скролле шапка ужимается до имени и полосы прогресса */
+.collapsible {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows 260ms var(--ease), opacity 200ms var(--ease);
+}
+.collapsible > div { overflow: hidden; }
+.top.compact .collapsible { grid-template-rows: 0fr; opacity: 0; }
+.top.compact .brand { font-size: var(--t-md); }
+.brand { transition: font-size 220ms var(--ease); }
+
+.top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+}
+
+.brand {
+  font-size: var(--t-lg);
+  letter-spacing: -0.02em;
+}
+
+.tagline {
+  margin: var(--s1) 0 var(--s4);
+  color: var(--muted);
+  font-size: var(--t-sm);
+}
+
+.ghost {
+  min-height: 44px;
+  padding: 0 var(--s3);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: var(--t-sm);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 180ms var(--ease), color 180ms var(--ease),
+              border-color 180ms var(--ease);
+}
+.ghost:hover { background: var(--surface-2); color: var(--text); }
+.ghost[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+.ghost.danger:hover { border-color: #d0603f; color: #ff9d7a; }
+
+/* прогресс */
+
+.meter-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: var(--t-sm);
+  color: var(--muted);
+  margin-bottom: var(--s2);
+}
+.pct { color: var(--accent); font-weight: 700; }
+
+.bar {
+  height: 8px;
+  border-radius: 99px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+.fill {
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--accent), var(--done));
+  transition: width 420ms var(--ease);
+}
+
+.release {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--s2) var(--s3);
+  margin-top: var(--s4);
+  font-size: var(--t-sm);
+  color: var(--muted);
+}
+.release input {
+  min-height: 44px;
+  padding: 0 var(--s3);
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  font: inherit;
+  color-scheme: dark;
+}
+.countdown { color: var(--accent); font-weight: 700; }
+
+/* ---------- панели ---------- */
+
+.panel {
+  margin: var(--s8) 0;
+  padding: var(--s6) var(--s4);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+}
+.panel-h { font-size: var(--t-md); }
+.panel-sub {
+  margin: var(--s2) 0 var(--s4);
+  color: var(--muted);
+  font-size: var(--t-sm);
+}
+
+.timers, .assets { list-style: none; margin: 0; padding: 0; }
+
+.timers li {
+  display: flex;
+  gap: var(--s3);
+  padding: var(--s3) 0;
+  border-top: 1px solid var(--line);
+  font-size: var(--t-sm);
+}
+.timers li:first-child { border-top: 0; padding-top: 0; }
+.timers b {
+  flex: 0 0 116px;
+  color: var(--accent);
+  font-family: "Manrope", sans-serif;
+}
+.timers span { color: var(--muted); }
+
+/* ---------- фазы ---------- */
+
+.phase {
+  margin-bottom: var(--s3);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  overflow: hidden;
+}
+.phase.complete { border-color: #2f5c3a; }
+
+.phase-head {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  width: 100%;
+  padding: var(--s4);
+  min-height: 44px;
+  background: none;
+  border: 0;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background 180ms var(--ease);
+}
+.phase-head:hover { background: var(--surface-2); }
+
+.phase-num {
+  flex: 0 0 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  color: var(--accent);
+  font-family: "Manrope", sans-serif;
+  font-weight: 700;
+  transition: background 180ms var(--ease), color 180ms var(--ease);
+}
+.phase.complete .phase-num {
+  background: var(--done);
+  border-color: var(--done);
+  color: #0e1116;
+}
+
+.phase-title { flex: 1 1 auto; min-width: 0; }
+.phase-title h2 { font-size: var(--t-base); }
+.phase-title small {
+  display: block;
+  color: var(--muted);
+  font-size: var(--t-sm);
+  margin-top: 2px;
+}
+
+.phase-count {
+  flex: 0 0 auto;
+  font-size: var(--t-sm);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.chev {
+  flex: 0 0 auto;
+  width: 16px;
+  color: var(--muted);
+  transition: transform 220ms var(--ease);
+}
+.phase.open .chev { transform: rotate(180deg); }
+
+/* плавное раскрытие без фиксированной высоты */
+.phase-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 260ms var(--ease);
+}
+.phase.open .phase-body { grid-template-rows: 1fr; }
+.phase-body > div { overflow: hidden; }
+
+.phase-inner { padding: 0 var(--s4) var(--s4); }
+
+.lede {
+  margin: 0 0 var(--s4);
+  padding-left: var(--s3);
+  border-left: 2px solid var(--accent);
+  color: var(--muted);
+  font-size: var(--t-sm);
+}
+
+/* ---------- пункты ---------- */
+
+.item {
+  display: flex;
+  gap: var(--s3);
+  padding: var(--s3);
+  border-radius: var(--r);
+  cursor: pointer;
+  transition: background 180ms var(--ease);
+}
+.item:hover { background: var(--surface-2); }
+.item + .item { margin-top: var(--s1); }
+.item input { position: absolute; opacity: 0; pointer-events: none; }
+
+.box {
+  flex: 0 0 22px;
+  width: 22px;
+  height: 22px;
+  margin-top: 2px;
+  border: 2px solid var(--line);
+  border-radius: 6px;
+  display: grid;
+  place-items: center;
+  transition: background 180ms var(--ease), border-color 180ms var(--ease);
+}
+.box svg {
+  width: 13px;
+  stroke: #0e1116;
+  stroke-width: 3.5;
+  fill: none;
+  opacity: 0;
+  transform: scale(0.6);
+  transition: opacity 180ms var(--ease), transform 220ms var(--ease);
+}
+.item input:checked + .box { background: var(--done); border-color: var(--done); }
+.item input:checked + .box svg { opacity: 1; transform: scale(1); }
+.item input:focus-visible + .box { outline: 2px solid var(--gate); outline-offset: 2px; }
+
+.item-text { min-width: 0; }
+.item-text .t { transition: color 180ms var(--ease); }
+.item input:checked ~ .item-text .t {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.note, .warn {
+  margin: var(--s2) 0 0;
+  font-size: var(--t-sm);
+  line-height: 1.5;
+}
+.note { color: var(--muted); }
+.warn {
+  color: var(--warn);
+  background: var(--warn-bg);
+  border-radius: var(--s2);
+  padding: var(--s2) var(--s3);
+}
+
+.gate-tag {
+  display: inline-block;
+  margin-bottom: var(--s1);
+  padding: 0 var(--s2);
+  border-radius: 99px;
+  background: rgba(138, 180, 255, 0.14);
+  color: var(--gate);
+  font-size: var(--t-sm);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.item.hidden { display: none; }
+
+/* ---------- ассеты ---------- */
+
+.assets li {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s3);
+  padding: var(--s3) 0;
+  border-top: 1px solid var(--line);
+}
+.assets li:first-child { border-top: 0; padding-top: 0; }
+.assets .name { flex: 1 1 auto; }
+.assets .hint {
+  display: block;
+  color: var(--muted);
+  font-size: var(--t-sm);
+}
+.assets .size {
+  flex: 0 0 auto;
+  font-family: "Manrope", sans-serif;
+  color: var(--accent);
+  font-size: var(--t-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- подвал ---------- */
+
+.foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--s3);
+  margin: var(--s8) 0 var(--s8);
+  padding-top: var(--s6);
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: var(--t-sm);
+}
+.foot p { margin: 0; }
+
+@media (min-width: 560px) {
+  .brand { font-size: var(--t-xl); }
+  .panel { padding: var(--s6); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition-duration: 1ms !important; }
+}
+
+/* ---------- конспекты ---------- */
+
+.jump {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: var(--s4);
+  color: var(--accent);
+}
+.notes { margin: var(--s8) 0; scroll-margin-top: 128px; }
+.vid {
+  margin-bottom: var(--s3);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+}
+.vid summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+  padding: var(--s4);
+  border-radius: var(--r);
+  cursor: pointer;
+  list-style: none;
+  transition: background 180ms var(--ease);
+}
+.vid summary::-webkit-details-marker { display: none; }
+.vid summary:hover { background: var(--surface-2); }
+.vid summary::after { content: "+"; color: var(--accent); font-size: var(--t-lg); line-height: 1; }
+.vid[open] summary::after { content: "–"; }
+.vid small { display: block; color: var(--muted); font-size: var(--t-sm); }
+.vid-in { padding: 0 var(--s4) var(--s4); }
+.vid-in p, .vid-in ul, .vid-in ol { margin: 0 0 var(--s3); }
+.vid-in ul, .vid-in ol { padding-left: var(--s6); }
+.vid-in h3 { font-size: var(--t-base); margin: var(--s6) 0 var(--s2); }
+.vid-in a { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent); }
+.vid-in .do {
+  padding: var(--s2) var(--s3);
+  border-left: 2px solid var(--done);
+  background: var(--surface-2);
+}
+.vid-in .do::before { content: "Сделай: "; color: var(--done); font-weight: 700; }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap top-inner">
+    <div class="top-row">
+      <h1 class="brand">Orbis</h1>
+      <button id="hideDone" class="ghost" type="button" aria-pressed="false">Скрыть готовое</button>
+    </div>
+    <div class="collapsible"><div>
+      <p class="tagline">От хука до кнопки «Купить» в Steam</p>
+    </div></div>
+
+    <div class="meter" role="group" aria-label="Общий прогресс">
+      <div class="meter-head">
+        <span id="progressLabel">0 / 0 шагов</span>
+        <span id="progressPct" class="pct">0%</span>
+      </div>
+      <div class="bar"><div class="fill" id="progressFill" style="width:0%"></div></div>
+    </div>
+
+    <div class="collapsible"><div>
+      <div class="release">
+        <label for="releaseDate">Дата релиза</label>
+        <input type="date" id="releaseDate">
+        <span id="countdown" class="countdown" aria-live="polite"></span>
+      </div>
+    </div></div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <a class="jump" href="#notes">Конспекты видео ↓</a>
+
+  <section class="panel" aria-labelledby="timers-h">
+    <h2 id="timers-h" class="panel-h">Таймеры Valve</h2>
+    <p class="panel-sub">Их нельзя ускорить. Планируй релиз от них назад.</p>
+    <ul class="timers" id="timers"></ul>
+  </section>
+
+  <section id="phases" aria-label="Фазы разработки"></section>
+
+  <section class="notes" id="notes" aria-labelledby="notes-h">
+    <h2 id="notes-h" class="panel-h">Конспекты видео</h2>
+    <p class="panel-sub">Коротко и простыми словами. Нажми на название, чтобы открыть.</p>
+
+    <details class="vid">
+      <summary><span><b>Как удержать игрока в демке</b><small>Zero Art · 17 минут</small></span></summary>
+      <div class="vid-in">
+        <p><b>Главное:</b> всё решают первые минуты игры и первая смерть. Красивая графика и ещё 100 предметов не спасут.</p>
+        <h3>Что такое медиана</h3>
+        <p>Это время игрока ровно посередине: половина играла меньше, половина больше. Среднее обманывает: один фанат сидел 20 часов, девять человек ушли через 5 минут. Среднее будет около 2 часов, а медиана честно покажет 5 минут.</p>
+        <ul>
+          <li>Обычная медиана демки: 14 минут (данные по 130 демкам).</li>
+          <li>От слабых продаж к лучшим: 7 → 18 → 38 → 65 минут.</li>
+          <li>Меньше 25 минут: тревожный знак. Издателей интересует 30 и больше.</li>
+          <li>Это совпадение, а не закон: Valve не раскрывает, как медиана влияет на показы.</li>
+        </ul>
+        <h3>1. Сразу играть</h3>
+        <p>Без долгих логотипов, роликов и регистрации. В Vampire Survivors первое улучшение получаешь через 1–2 минуты.</p>
+        <p class="do">Засеки время до начала игры. Больше 1–2 минут — режь лишнее.</p>
+        <h3>2. Обучать по чуть-чуть</h3>
+        <p>Ролики по 3–4 секунды вместо длинного текста, ровно тогда, когда это нужно. В тесте на 45 000 игроков обучение дало сложной игре +29% времени, а простым почти ничего. Три правила Селии Ходент:</p>
+        <ul>
+          <li>не больше 3 новых вещей за раз;</li>
+          <li>учить действием, а не текстом;</li>
+          <li>не наказывать, пока игрок учится.</li>
+        </ul>
+        <p class="do">Выпиши всё новое за первые 10 минут. Больше 3 вещей сразу — разнеси по времени.</p>
+        <h3>3. Лёгкая демка</h3>
+        <p>Tower Escape поставили лёгкую сложность: было 15 минут, стало 42. В другой игре упростили один бой, и до конца стали доходить почти 20% вместо 4,3%.</p>
+        <p class="do">Включи лёгкую сложность сразу и упрости первый бой после обучения, где чаще всего умирают.</p>
+        <h3>4. Смерть даёт награду</h3>
+        <p>После проигрыша игрок решает: ещё раз или выйти. Дай ему потратить собранное на новое. «+10% урона» цепляет слабо, новое оружие — сильно.</p>
+        <p class="do">На экране смерти нужна кнопка к наградам, а не только «Выйти».</p>
+        <h3>5. Ачивки как лестница целей</h3>
+        <p>Ачивки (достижения) короткие и открывают новое. В Hades всё оружие открыли 62% игроков, а сбежали из ада лишь 47%: люди играли ради открытий.</p>
+        <p>Ловушка: если без купленных улучшений не пройти даже начало, игра превращается в нудную работу.</p>
+        <p class="do">Первая ачивка — уже в первом забеге, и она даёт что-то новое.</p>
+        <h3>6. Ачивки как датчики</h3>
+        <p>Поставь их на обучение, первую смерть, мини-босса, босса и финал. Где процент резко падает, там и уходят. Но не видно, почему ушли, и нельзя сравнить «до и после» обновления.</p>
+        <p class="do">Проверь проценты через неделю теста и посмотри, как играют живые люди.</p>
+        <h3>Почему 1,5 часа — ещё не победа</h3>
+        <ul>
+          <li>На тест приходят уже заинтересованные. На фестивале демки листают по 2–3 минуты.</li>
+          <li>Steam считает время, даже когда игра свёрнута.</li>
+          <li>Половина игроков всё равно ушла раньше.</li>
+        </ul>
+        <p><a href="https://www.youtube.com/watch?v=KCM14NK4eGs">Открыть видео</a></p>
+      </div>
+    </details>
+
+    <details class="vid">
+      <summary><span><b>Как сделать героя с помощью ИИ</b><small>Makko AI · 3,5 минуты</small></span></summary>
+      <div class="vid-in">
+        <p><b>Главное:</b> описал → выбрал → оживил → убрал лишние кадры → собрал в одну картинку → сделал список → добавил в игру. Видео снято самой компанией, о минусах и цене там не говорят.</p>
+        <h3>Создаём героя</h3>
+        <ol>
+          <li>Открой Sprite Studio, нажми Create character.</li>
+          <li>Дай имя. Называй всё по одному принципу.</li>
+          <li>Опиши героя точно: силуэт, одежда, материалы, цвета. Или загрузи свой рисунок.</li>
+          <li>Выбери стиль рисовки и нажми Generate character concept. Будет 4 варианта.</li>
+          <li>Один почти подходит — обнови его. Все мимо — измени описание.</li>
+          <li>Выбери лучший, нажми Generate reference sheet: герой спереди, сбоку и сзади.</li>
+          <li>Нажми Save character.</li>
+        </ol>
+        <h3>Заставляем двигаться</h3>
+        <ol>
+          <li>Нажми Create animation, дай имя и опиши движение.</li>
+          <li>Выбери цвет фона и тип: Simple — для ходьбы и стойки, Complex — для разных поз и эффектов.</li>
+          <li>Нажми Generate и проверь видео.</li>
+          <li>В Extract frames разбей его на кадры (отдельные картинки): задай размер, частоту и цвет фона.</li>
+          <li>Нажми значок киноплёнки и удали одинаковые кадры.</li>
+        </ol>
+        <h3>Готовим для игры</h3>
+        <ol>
+          <li>В Baked sprite sheets нажми New sheet. Спрайт-лист — одна картинка со всеми кадрами.</li>
+          <li>Назови его без пробелов и нажми Bake sprite sheet.</li>
+          <li>Открой Character manifest, нажми плюс. Манифест — список анимаций героя.</li>
+          <li>Назови его, отметь нужные анимации и нажми Create manifest.</li>
+        </ol>
+        <h3>Добавляем в игру</h3>
+        <ol>
+          <li>Открой AI Studio, затем Asset library.</li>
+          <li>Найди героя, нажми три точки → Add to project.</li>
+          <li>Quick actions → Add a character → выбери героя → Generate prompt.</li>
+        </ol>
+        <p class="do">Перед продажей проверь, разрешает ли программа продавать картинки, и укажи ИИ в анкете Steam.</p>
+        <p><a href="https://www.youtube.com/watch?v=ivdGSqDriyQ">Открыть видео</a></p>
+      </div>
+    </details>
+
+    <details class="vid">
+      <summary><span><b>Как придумать классные способности</b><small>Сэм, разработчик рогалика · 11,5 минут</small></span></summary>
+      <div class="vid-in">
+        <p><b>Главное:</b> хорошая способность не рождается с первой попытки. Придумал → попробовал → исправил → повторил.</p>
+        <h3>1. Сначала правила</h3>
+        <p>У каждой способности 4 пути улучшения. Прокачал первую ступень — открылась вторая. Пример, лук Охотницы:</p>
+        <ul>
+          <li>стрелы пробивают насквозь → больше стрел;</li>
+          <li>больше урона → стреляет быстрее;</li>
+          <li>шанс отравить → яд действует дольше;</li>
+          <li>шанс оглушить → оглушение дольше.</li>
+        </ul>
+        <p>Пути можно сочетать и менять прямо в забеге: например, собрать героя целиком «на яде».</p>
+        <p class="do">Не держись за плохую идею только потому, что потратил на неё время.</p>
+        <h3>2. Зачем нужна способность</h3>
+        <p>Ближний бой или дальний? Снаряды или взрывы? Защищает, лечит или делает что-то необычное?</p>
+        <p class="do">Выпиши много идей и собери похожие в группы. Застрял — посмотри, как сделано в других играх.</p>
+        <h3>3. Много попыток</h3>
+        <p>Пробуй разное поведение, цифры и эффекты. Первая версия почти никогда не доходит до игры, и это нормально.</p>
+        <h3>4. Собирай как из кубиков</h3>
+        <p>Способность = триггер (когда) + эффект (что). Шар попал во врага → взрыв. Так легко собирать новое и менять цифры.</p>
+        <h3>5. Проверка</h3>
+        <p>Удобно ли двигаться, правильные ли цифры, весело ли в целом.</p>
+        <p class="do">Проверяй способности и отдельно, и вместе, в начале и в конце игры.</p>
+        <h3>6. Баланс</h3>
+        <ol>
+          <li>Сделали игру слишком сложной.</li>
+          <li>Выбрали одного героя как образец.</li>
+          <li>Настраивали его, пока не стало трудно, но честно и приятно.</li>
+          <li>Подтянули остальных до его уровня.</li>
+        </ol>
+        <h3>7. Всё должно быть видно</h3>
+        <p>Яд — фиолетовые цифры и пузырьки, огонь — яркая вспышка. Показывай эффект парой способов: на экране бывает хаос.</p>
+      </div>
+    </details>
+
+    <details class="vid">
+      <summary><span><b>Как раскрутить игру без денег</b><small>Разработчик The First Tree · 5 минут</small></span></summary>
+      <div class="vid-in">
+        <p><b>Главное:</b> на рекламу 0 $, за первую неделю 75 000 $. Удача помогла, но она только часть успеха.</p>
+        <h3>1. Картинка бросается в глаза</h3>
+        <p>Ярко-оранжевая лиса на фоне леса почти одного цвета. У тебя около 3 секунд, чтобы зацепить.</p>
+        <p class="do">Уменьши картинку из игры и быстро пролистай мимо. Герой заметен?</p>
+        <h3>2. Напоминает то, что уже любят</h3>
+        <p>Люди вспоминали Okami, Journey, Firewatch и Миядзаки. Они хотят любимое, но с изюминкой. И героя, к которому легко привязаться.</p>
+        <p class="do">Закончи фразу: «Моя игра — это [известная игра] плюс [изюминка]».</p>
+        <h3>3. Гифки каждую неделю</h3>
+        <p>Сначала красивая графика, чтобы рано было что показывать. Потом гифка на 5 секунд каждую неделю в разные места. Большинство не разлетится, и это нормально. Лайки подскажут, что ставить в трейлер.</p>
+        <p class="do">Одна гифка в неделю. Записывай, какие набрали больше лайков.</p>
+        <h3>4. Проси добавить в вишлист</h3>
+        <p>Вишлист — список «желаемое» в Steam. Много вишлистов → Steam чаще показывает игру → больше покупок → показывает ещё чаще. Ещё собирай почты, чтобы написать людям в день выхода.</p>
+        <p class="do">Под каждой гифкой пиши, где добавить игру в желаемое.</p>
+        <p>Весь год работы был ради одного дня — дня выхода.</p>
+      </div>
+    </details>
+  </section>
+
+  <section class="panel" aria-labelledby="assets-h">
+    <h2 id="assets-h" class="panel-h">Ассеты Steam</h2>
+    <p class="panel-sub">Точные размеры. Сверяйся, прежде чем рисовать.</p>
+    <ul class="assets" id="assets"></ul>
+  </section>
+
+  <footer class="foot">
+    <p>Прогресс хранится в этом браузере.</p>
+    <button id="reset" class="ghost danger" type="button">Сбросить всё</button>
+  </footer>
+
+</main>
+
+<script>
+/* Содержание роадмапа. Один источник правды для всего чеклиста. */
+
+const PHASES = [
+  {
+    id: "p0",
+    num: "0",
+    title: "Хук и рамки",
+    time: "1–2 недели",
+    lede:
+      "Не название и не сюжет. Первое — хук: одно предложение о том, что игрок ДЕЛАЕТ и почему это круто.",
+    items: [
+      {
+        id: "p0-hook",
+        t: "Хук в одну строку: «Ты [кто] и [глагол] в [сеттинг], чтобы [цель]»",
+        note: "Если не влезает в строку — концепт сырой.",
+      },
+      {
+        id: "p0-pillars",
+        t: "Три столпа: три вещи, которые игра делает отлично",
+        note: "Всё, что им не служит, вырезается. Это защита от бесконечного скоупа.",
+      },
+      {
+        id: "p0-refs",
+        t: "5 игр-референсов, на которые похоже",
+        note: "«Ни на что не похоже» = никто не поймёт, что покупает.",
+      },
+      {
+        id: "p0-budget",
+        t: "Бюджет времени: часов в неделю × срок × 2.5 = настоящая дата",
+      },
+      {
+        id: "p0-scope",
+        t: "Скоуп зафиксирован: 2–6 часов геймплея, один сеттинг, одна механика с глубиной",
+        warn: "Реалистичный потолок для соло. Не открытый мир.",
+      },
+      {
+        id: "p0-done",
+        t: "ПРОВЕРКА: друг слышит хук за 10 секунд и говорит «о, прикольно»",
+        gate: true,
+      },
+    ],
+  },
+  {
+    id: "p1",
+    num: "1",
+    title: "Прототип",
+    time: "3–6 недель",
+    lede:
+      "Белые кубики. Без арта, без сюжета, без UI. Только ядро — то, что игрок повторяет 1000 раз.",
+    items: [
+      {
+        id: "p1-engine",
+        t: "Движок выбран",
+        note:
+          "Unity — C#, лучше для 3D-инди, много ассетов. Godot — бесплатно навсегда, легче войти. Unreal — если нужна ААА-картинка.",
+      },
+      { id: "p1-core", t: "Ядро механики работает на примитивах" },
+      {
+        id: "p1-test",
+        t: "5 незнакомых людей поиграли",
+        note: "Ты молчишь и смотришь. Ничего не объясняешь.",
+      },
+      {
+        id: "p1-gate",
+        t: "ПРОВЕРКА: тестер сам, без подсказки, играет дольше 10 минут",
+        gate: true,
+        warn:
+          "Если нет — прототип в мусор, возвращайся в Фазу 0. Это самая дешёвая точка отказа.",
+      },
+    ],
+  },
+  {
+    id: "p2",
+    num: "2",
+    title: "Арт-пайплайн и сюжет",
+    time: "2–4 недели",
+    lede: "Сюда ложится твой пайплайн image → 3D.",
+    items: [
+      {
+        id: "p2-bible",
+        t: "Арт-библия на одну страницу: палитра (5 цветов), силуэты, свет, 10 референсов",
+        note: "Без неё генерация даст разнобой.",
+      },
+      {
+        id: "p2-prompt",
+        t: "Шаблон промпта: объект по центру, ровный серый фон, три ракурса",
+      },
+      {
+        id: "p2-3d",
+        t: "Цепочка отлажена: картинка → Meshy / Tripo / Rodin → ретопология в Blender → запекание текстур → движок",
+      },
+      {
+        id: "p2-tech",
+        t: "Технические рамки зафиксированы: полигонаж (проп ≤ 3k трис), текстуры 1024, 1 юнит = 1 метр",
+        note: "Иначе после 50 мешей получишь кашу.",
+      },
+      {
+        id: "p2-ai-tos",
+        t: "ToS сервисов проверены на коммерческое использование, чек и скриншот условий сохранены",
+        warn:
+          "У Meshy / Tripo / Rodin коммерческие права обычно только на платных тарифах. На free-плане продавать нельзя.",
+      },
+      {
+        id: "p2-ai-steam",
+        t: "Помнишь: при заливке в Steam нужно раскрыть использование ИИ в анкете",
+        warn: "Это разрешено, но скрывать нельзя — снимут с продажи.",
+      },
+      {
+        id: "p2-story",
+        t: "Сюжет написан ПОД механику",
+        note: "Сначала что игрок делает, потом почему.",
+      },
+    ],
+  },
+  {
+    id: "p3",
+    num: "3",
+    title: "Название и вертикальный срез",
+    time: "4–8 недель",
+    lede:
+      "Вертикальный срез = 10–15 минут игры в финальном качестве. Это твой трейлер, твоя демка, твоё доказательство.",
+    items: [
+      { id: "p3-slice", t: "Вертикальный срез готов и играется целиком" },
+      { id: "p3-n1", t: "Название: поиск в Steam — похожего нет" },
+      {
+        id: "p3-n2",
+        t: "Название гуглится уникально",
+        note: "Не «Rift», не «Echo» — их сотни.",
+      },
+      { id: "p3-n3", t: "Домен .com или .io свободен и куплен" },
+      {
+        id: "p3-n4",
+        t: "Ники заняты в YouTube, Instagram, TikTok, X, Discord, Reddit",
+        note: "Регистрируй все в один день.",
+      },
+      {
+        id: "p3-n5",
+        t: "Товарные знаки проверены: Роспатент, WIPO Global Brand Database, USPTO TESS",
+        note: "Смотри классы 9 и 41.",
+      },
+      { id: "p3-n6", t: "1–3 слова, читается вслух с первого раза" },
+    ],
+  },
+  {
+    id: "p4",
+    num: "4",
+    title: "Маркетинг стартует ЗДЕСЬ",
+    time: "за 9–12 месяцев до релиза",
+    lede:
+      "Главная ошибка инди — маркетинг за месяц до релиза. Единственная метрика, которая решает: вишлисты.",
+    items: [
+      {
+        id: "p4-goal",
+        t: "Цель по вишлистам поставлена: 7 000–10 000 к релизу",
+        warn:
+          "За этим порогом Steam сам начинает показывать тебя в Popular Upcoming. Меньше 1 000 — релиз пройдёт незамеченным.",
+      },
+      {
+        id: "p4-yt-format",
+        t: "YouTube: девлог раз в 2 недели, 6–10 минут",
+        note:
+          "Не «сегодня я чинил баг», а одна история с конфликтом: «Я сделал врага, и он сломал всю игру».",
+      },
+      {
+        id: "p4-yt-thumb",
+        t: "YouTube: обложка и заголовок пишутся ДО съёмки",
+        note: "Они решают 80% результата.",
+      },
+      {
+        id: "p4-yt-hook",
+        t: "YouTube: первые 15 секунд — игра в движении",
+        note: "Не «привет, ребята, меня зовут».",
+      },
+      {
+        id: "p4-yt-cta",
+        t: "YouTube: один призыв в конце — «вишлист в описании»",
+        note: "Один, не три.",
+      },
+      {
+        id: "p4-vert",
+        t: "Вертикаль 9:16, 7–20 секунд, одна вау-механика на клип, 3–5 клипов в неделю",
+      },
+      {
+        id: "p4-capture",
+        t: "Снимаешь ВСЁ по ходу разработки: до/после, баги, таймлапсы",
+        note: "Баги и фейлы залетают лучше готового арта.",
+      },
+      {
+        id: "p4-cross",
+        t: "Один клип идёт в Reels, Shorts и TikTok без переделки",
+      },
+      { id: "p4-bio", t: "Ссылка в био ведёт на Steam-страницу, не на сайт" },
+      {
+        id: "p4-comm",
+        t: "Каналы подключены: r/IndieGames, Screenshot Saturday, Discord-сервер, #screenshotsaturday в X",
+      },
+    ],
+  },
+  {
+    id: "p5",
+    num: "5",
+    title: "Steam: аккаунт и юридика",
+    time: "начинай рано — это дольше, чем кажется",
+    lede:
+      "Здесь прячутся настоящие блокеры релиза. Ни один из них не решается за неделю.",
+    items: [
+      {
+        id: "p5-tax",
+        t: "РЕШЕНО С НАЛОГОВЫМ КОНСУЛЬТАНТОМ: в какой юрисдикции оформляешься",
+        gate: true,
+        warn:
+          "Для РФ: налоговое соглашение Россия–США приостановлено с августа 2023 → удержание 30% с американской части выручки вместо 0%. Многие оформляют юрлицо в Казахстане, Армении, Грузии, ОАЭ или на Кипре. Решать ДО регистрации аккаунта — переигрывать потом мучительно.",
+      },
+      {
+        id: "p5-bank",
+        t: "Банковский счёт, принимающий SWIFT в USD от Valve, открыт и проверен",
+        gate: true,
+        warn:
+          "У российских банков это сейчас не работает. Реальный блокер релиза — проверяй заранее.",
+      },
+      { id: "p5-partner", t: "Аккаунт Steamworks Partner зарегистрирован" },
+      {
+        id: "p5-id",
+        t: "Личность подтверждена: документы физлица / ИП / юрлица загружены",
+      },
+      {
+        id: "p5-fee",
+        t: "Steam Direct fee $100 оплачен",
+        note: "Возвращается после $1 000 выручки. С этого дня идёт таймер 30 дней.",
+      },
+      {
+        id: "p5-w8",
+        t: "Налоговая анкета заполнена: W-8BEN (физлицо) или W-8BEN-E (компания)",
+      },
+      {
+        id: "p5-fees",
+        t: "Экономика понята: Steam берёт 30% (25% после $10M, 20% после $50M), выплаты net 30, порог $100",
+      },
+      {
+        id: "p5-engine-lic",
+        t: "Лицензия движка оформлена",
+        note:
+          "Unity — по подписке, Runtime Fee отменён в 2024. Unreal — 5% роялти с выручки свыше $1M.",
+      },
+      {
+        id: "p5-assets-lic",
+        t: "Папка /licenses: все купленные ассеты, шрифты, музыка, звуки",
+        warn: "Шрифты забывают чаще всего, и именно на них прилетает.",
+      },
+      {
+        id: "p5-contracts",
+        t: "С каждым фрилансером — договор с передачей исключительных прав",
+        warn: "Без него игра юридически не твоя.",
+      },
+      {
+        id: "p5-rating",
+        t: "Анкета о контенте Steam заполнена",
+        note: "ESRB / PEGI для Steam не обязательны — у Valve своя анкета.",
+      },
+      {
+        id: "p5-privacy",
+        t: "Если собираешь любые данные — Privacy Policy и GDPR-совместимость",
+      },
+    ],
+  },
+  {
+    id: "p6",
+    num: "6",
+    title: "Steam-страница",
+    time: "за 6–9 месяцев до релиза",
+    lede:
+      "Страница открывается как можно раньше — она копит вишлисты всё время разработки.",
+    items: [
+      { id: "p6-coming", t: "Страница Coming Soon опубликована" },
+      {
+        id: "p6-capsule",
+        t: "На капсуле — название крупно и один читаемый силуэт",
+        note: "Она видна размером со спичечный коробок.",
+      },
+      {
+        id: "p6-trailer",
+        t: "Трейлер: геймплей в первые 3 секунды, 45–75 секунд, логотип в конце",
+        note: "Логотип в начале — потерянные зрители.",
+      },
+      {
+        id: "p6-desc",
+        t: "Первый абзац описания = хук",
+        note: "Никакого лора в первых двух экранах.",
+      },
+      {
+        id: "p6-tags",
+        t: "15 тегов проставлены точно",
+        note: "Это буквально алгоритм рекомендаций Steam.",
+      },
+      { id: "p6-shots", t: "5+ скриншотов 1920×1080" },
+    ],
+  },
+  {
+    id: "p7",
+    num: "7",
+    title: "Производство и демо",
+    time: "3–9 месяцев",
+    lede: "Каждую неделю — играбельный билд. Без исключений.",
+    items: [
+      { id: "p7-content", t: "Контент производится по пайплайну из Фазы 2" },
+      { id: "p7-weekly", t: "Еженедельный играбельный билд стал привычкой" },
+      {
+        id: "p7-demo",
+        t: "Демо: 20–40 минут, заканчивается на интересном месте, кнопка «в вишлист»",
+        note: "Самый мощный инструмент набора вишлистов.",
+      },
+      {
+        id: "p7-first-minute",
+        t: "Демо: игрок реально играет уже в первую минуту",
+        note: "Проверь с секундомером. Логотипы, катсцены и лор до первого боя — под нож.",
+      },
+      {
+        id: "p7-tutorial",
+        t: "Обучение: не больше 3 новых вещей за раз, проиграть в нём нельзя",
+        note: "Учи действием, а не текстом: короткая гифка на 3–4 секунды в нужный момент.",
+      },
+      {
+        id: "p7-easy",
+        t: "Демо лёгкое по умолчанию, первый бой после обучения упрощён",
+        note: "У Tower Escape лёгкая сложность подняла медиану с 15 до 42 минут.",
+      },
+      {
+        id: "p7-death",
+        t: "После первой смерти игрок сразу открывает что-то новое",
+        note: "Новое оружие, персонаж или способ играть, а не просто «+10% урона».",
+      },
+      {
+        id: "p7-first-ach",
+        t: "Первая ачивка открывается в первом забеге и даёт новый контент",
+        warn: "Начало игры должно проходиться стартовым набором. Иначе прокачка превращается в нудную работу.",
+      },
+      {
+        id: "p7-funnel",
+        t: "Ачивки-датчики стоят на обучении, первой смерти, мини-боссе, боссе и финале",
+        note: "Где процент резко падает, там игроки и уходят. Почему — покажут живые плейтесты.",
+      },
+      {
+        id: "p7-median",
+        t: "Медиана времени в демо выше 25 минут",
+        note: "Медиана — время игрока ровно посередине: половина играла меньше, половина больше. Смотри её в Steamworks.",
+      },
+      {
+        id: "p7-nextfest",
+        t: "Steam Next Fest: зарегистрирован заранее, демка готова",
+        warn:
+          "Участвовать можно один раз и только до релиза. Не сжигай на сырой демке — это единственный выстрел.",
+      },
+      {
+        id: "p7-playtest",
+        t: "Закрытый плейтест проведён, топ-10 жалоб починены",
+      },
+    ],
+  },
+  {
+    id: "p8",
+    num: "8",
+    title: "Релиз",
+    time: "последние 8 недель",
+    lede: "Дальше по календарю. Каждый пункт привязан к дате релиза.",
+    items: [
+      {
+        id: "p8-w8",
+        t: "−8 недель: фича-фриз",
+        note: "Только багфикс и полировка.",
+      },
+      {
+        id: "p8-w6",
+        t: "−6 недель: пресс-кит готов",
+        note: "presskit() или Notion: логотип, скриншоты, трейлер, факт-лист, контакт.",
+      },
+      {
+        id: "p8-keys",
+        t: "−6 недель: ключи разосланы через Keymailer и Woovit + 50 личных писем",
+        note: "Пиши стримерам, чей контент ты реально смотришь.",
+      },
+      {
+        id: "p8-w4",
+        t: "−4 недели: дата объявлена, вышел трейлер Release Date",
+        note: "Он рассылается всем, кто в вишлисте.",
+      },
+      {
+        id: "p8-w2",
+        t: "−2 недели: билд залит и прошёл ревью",
+        warn:
+          "Ревью билда и страницы — до 5 рабочих дней НА КАЖДУЮ итерацию. Закладывай 2–3 итерации.",
+      },
+      {
+        id: "p8-day",
+        t: "День Х: релиз во вторник–четверг, 10:00 по тихоокеанскому",
+        note: "Время, когда Valve обновляет витрину.",
+      },
+      {
+        id: "p8-disc",
+        t: "Скидка первой недели 10–15%",
+        note: "Больше — обесцениваешь игру на старте.",
+      },
+      {
+        id: "p8-48h",
+        t: "Первые 48 часов: отвечаешь на каждый отзыв, чинишь критичное в тот же день",
+        warn:
+          "Рейтинг первой недели определяет всю дальнейшую видимость игры в Steam.",
+      },
+    ],
+  },
+  {
+    id: "p9",
+    num: "9",
+    title: "После релиза",
+    time: "бесконечно",
+    lede:
+      "Долгий хвост инди-игры часто больше, чем сам запуск.",
+    items: [
+      { id: "p9-patch", t: "Патчи первые две недели" },
+      {
+        id: "p9-sales",
+        t: "Участие в сезонных распродажах",
+        note: "Steam сам присылает приглашения.",
+      },
+      {
+        id: "p9-update",
+        t: "Крупный апдейт через 3–6 месяцев",
+        note: "Чтобы вернуться в ленту рекомендаций.",
+      },
+    ],
+  },
+];
+
+/* Ассеты Steam — точные размеры. Отдельный блок, потому что сверяться с ним
+   придётся много раз. */
+const STEAM_ASSETS = [
+  { id: "a-header", name: "Header capsule", size: "460 × 215", hint: "Основная в библиотеке и поиске" },
+  { id: "a-main", name: "Main capsule", size: "616 × 353", hint: "Крупные подборки на витрине" },
+  { id: "a-vert", name: "Vertical capsule", size: "374 × 448", hint: "Промо и сезонные распродажи" },
+  { id: "a-small", name: "Small capsule", size: "231 × 87", hint: "Списки и результаты поиска" },
+  { id: "a-lib", name: "Library capsule", size: "600 × 900", hint: "Библиотека игрока" },
+  { id: "a-hero", name: "Library hero", size: "3840 × 1240", hint: "Шапка страницы в библиотеке" },
+  { id: "a-logo", name: "Logo", size: "1280 × 720", hint: "PNG с прозрачностью" },
+  { id: "a-shots", name: "Скриншоты", size: "1920 × 1080", hint: "Минимум 5 штук" },
+  { id: "a-trailer", name: "Трейлер", size: "от 1280 × 720", hint: "45–75 секунд" },
+];
+
+/* Жёсткие таймеры Valve — их нельзя ускорить деньгами или уговорами. */
+const TIMERS = [
+  {
+    t: "30 дней",
+    d: "После оплаты Steam Direct fee. Раньше релиз невозможен.",
+  },
+  {
+    t: "14 дней",
+    d: "Страница Coming Soon должна висеть минимум две недели до релиза.",
+  },
+  {
+    t: "до 5 раб. дней",
+    d: "Ревью билда и страницы. На каждую итерацию. Закладывай 2–3.",
+  },
+];
+
+/* Чеклист разработки: рендер, состояние в localStorage, прогресс. */
+
+const KEY = "orbis.checklist.v1";
+const KEY_DATE = "orbis.release.v1";
+const KEY_OPEN = "orbis.open.v1";
+
+const state = load(KEY, {});
+const openState = load(KEY_OPEN, { p0: true });
+
+function load(key, fallback) {
+  try {
+    return JSON.parse(localStorage.getItem(key)) ?? fallback;
+  } catch {
+    return fallback;
+  }
+}
+function save(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    /* приватный режим — работаем без сохранения */
+  }
+}
+
+const CHECK_SVG =
+  '<svg viewBox="0 0 16 16" aria-hidden="true"><polyline points="2.5,8.5 6.5,12 13.5,4"/></svg>';
+
+function esc(s) {
+  return s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+}
+
+/* ---------- рендер ---------- */
+
+function itemHTML(item) {
+  const on = !!state[item.id];
+  return `
+    <label class="item" for="${item.id}">
+      <input type="checkbox" id="${item.id}" data-id="${item.id}" ${on ? "checked" : ""}>
+      <span class="box">${CHECK_SVG}</span>
+      <span class="item-text">
+        ${item.gate ? '<span class="gate-tag">ворота</span>' : ""}
+        <span class="t">${esc(item.t)}</span>
+        ${item.note ? `<p class="note">${esc(item.note)}</p>` : ""}
+        ${item.warn ? `<p class="warn">${esc(item.warn)}</p>` : ""}
+      </span>
+    </label>`;
+}
+
+function phaseHTML(p) {
+  return `
+    <article class="phase" id="${p.id}" data-phase="${p.id}">
+      <button class="phase-head" type="button" aria-expanded="false" aria-controls="${p.id}-body">
+        <span class="phase-num">${p.num}</span>
+        <span class="phase-title">
+          <h2>${esc(p.title)}</h2>
+          <small>${esc(p.time)}</small>
+        </span>
+        <span class="phase-count" data-count></span>
+        <svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor"
+             stroke-width="2" aria-hidden="true"><polyline points="3,6 8,11 13,6"/></svg>
+      </button>
+      <div class="phase-body" id="${p.id}-body">
+        <div><div class="phase-inner">
+          <p class="lede">${esc(p.lede)}</p>
+          ${p.items.map(itemHTML).join("")}
+        </div></div>
+      </div>
+    </article>`;
+}
+
+document.getElementById("phases").innerHTML = PHASES.map(phaseHTML).join("");
+
+document.getElementById("timers").innerHTML = TIMERS.map(
+  (x) => `<li><b>${esc(x.t)}</b><span>${esc(x.d)}</span></li>`
+).join("");
+
+document.getElementById("assets").innerHTML = STEAM_ASSETS.map(
+  (a) => `<li>
+      <span class="name">${esc(a.name)}<span class="hint">${esc(a.hint)}</span></span>
+      <span class="size">${esc(a.size)}</span>
+    </li>`
+).join("");
+
+/* ---------- прогресс ---------- */
+
+const allItems = PHASES.flatMap((p) => p.items);
+
+function refresh() {
+  let done = 0;
+
+  PHASES.forEach((p) => {
+    const el = document.getElementById(p.id);
+    const n = p.items.filter((i) => state[i.id]).length;
+    done += n;
+    el.querySelector("[data-count]").textContent = `${n}/${p.items.length}`;
+    el.classList.toggle("complete", n === p.items.length);
+  });
+
+  const total = allItems.length;
+  const pct = total ? Math.round((done / total) * 100) : 0;
+  document.getElementById("progressFill").style.width = pct + "%";
+  document.getElementById("progressPct").textContent = pct + "%";
+  document.getElementById("progressLabel").textContent = `${done} / ${total} шагов`;
+}
+
+/* ---------- взаимодействие ---------- */
+
+document.getElementById("phases").addEventListener("change", (e) => {
+  const cb = e.target.closest("input[type=checkbox]");
+  if (!cb) return;
+  if (cb.checked) state[cb.dataset.id] = true;
+  else delete state[cb.dataset.id];
+  save(KEY, state);
+  refresh();
+  applyFilter();
+});
+
+document.getElementById("phases").addEventListener("click", (e) => {
+  const head = e.target.closest(".phase-head");
+  if (!head) return;
+  const phase = head.closest(".phase");
+  const open = !phase.classList.contains("open");
+  phase.classList.toggle("open", open);
+  head.setAttribute("aria-expanded", String(open));
+  openState[phase.dataset.phase] = open;
+  save(KEY_OPEN, openState);
+});
+
+PHASES.forEach((p) => {
+  if (openState[p.id]) {
+    const el = document.getElementById(p.id);
+    el.classList.add("open");
+    el.querySelector(".phase-head").setAttribute("aria-expanded", "true");
+  }
+});
+
+/* фильтр «скрыть готовое» */
+
+const hideBtn = document.getElementById("hideDone");
+let hiding = false;
+
+function applyFilter() {
+  document.querySelectorAll(".item").forEach((label) => {
+    const on = label.querySelector("input").checked;
+    label.classList.toggle("hidden", hiding && on);
+  });
+}
+
+hideBtn.addEventListener("click", () => {
+  hiding = !hiding;
+  hideBtn.setAttribute("aria-pressed", String(hiding));
+  hideBtn.textContent = hiding ? "Показать всё" : "Скрыть готовое";
+  applyFilter();
+});
+
+/* компактная шапка при скролле */
+
+const topBar = document.querySelector(".top");
+let ticking = false;
+
+addEventListener(
+  "scroll",
+  () => {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => {
+      topBar.classList.toggle("compact", scrollY > 80);
+      ticking = false;
+    });
+  },
+  { passive: true }
+);
+
+/* обратный отсчёт */
+
+const dateInput = document.getElementById("releaseDate");
+const countdown = document.getElementById("countdown");
+
+function plural(n) {
+  const a = n % 10, b = n % 100;
+  if (a === 1 && b !== 11) return "день";
+  if (a >= 2 && a <= 4 && (b < 12 || b > 14)) return "дня";
+  return "дней";
+}
+
+function renderCountdown() {
+  const v = dateInput.value;
+  if (!v) {
+    countdown.textContent = "";
+    return;
+  }
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const target = new Date(v + "T00:00:00");
+  const days = Math.round((target - today) / 86400000);
+
+  if (days > 0) countdown.textContent = `${days} ${plural(days)} до релиза`;
+  else if (days === 0) countdown.textContent = "Сегодня. Удачи.";
+  else countdown.textContent = `${-days} ${plural(-days)} после релиза`;
+}
+
+dateInput.value = load(KEY_DATE, "") || "";
+dateInput.addEventListener("change", () => {
+  save(KEY_DATE, dateInput.value);
+  renderCountdown();
+});
+
+/* сброс */
+
+document.getElementById("reset").addEventListener("click", () => {
+  if (!confirm("Снять все галочки и очистить дату?")) return;
+  Object.keys(state).forEach((k) => delete state[k]);
+  save(KEY, state);
+  save(KEY_DATE, "");
+  dateInput.value = "";
+  document.querySelectorAll(".item input").forEach((cb) => (cb.checked = false));
+  renderCountdown();
+  refresh();
+  applyFilter();
+});
+
+refresh();
+renderCountdown();
+</script>
+</body>
+</html>
